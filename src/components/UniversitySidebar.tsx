@@ -1,7 +1,8 @@
-import { Heart, MapPin, User, Navigation, Building } from "lucide-react";
+import { Heart, MapPin, User, Navigation, Building, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useCategories } from "@/hooks/useCategories";
 
 const buildings = [
   "Edificio A - Ingeniería",
@@ -16,13 +17,7 @@ const buildings = [
   "Entrada Principal"
 ];
 
-const categories = [
-  "Académico",
-  "Servicios", 
-  "Deportivo",
-  "Eventos",
-  "Administrativo"
-];
+// Las categorías ahora se obtienen dinámicamente de la base de datos
 
 interface UniversitySidebarProps {
   origin: string;
@@ -45,6 +40,7 @@ export const UniversitySidebar = ({
   selectedCategory,
   onCategoryChange
 }: UniversitySidebarProps) => {
+  const { categories, loading, error } = useCategories();
   return (
     <div className="w-80 h-screen bg-gradient-to-b from-background to-secondary border-r border-border flex flex-col">
       {/* Header */}
@@ -83,11 +79,24 @@ export const UniversitySidebar = ({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas las categorías</SelectItem>
-              {categories.map((category) => (
-                <SelectItem key={category} value={category}>
-                  {category}
+              {loading ? (
+                <SelectItem value="loading" disabled>
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Cargando categorías...
+                  </div>
                 </SelectItem>
-              ))}
+              ) : error ? (
+                <SelectItem value="error" disabled>
+                  Error al cargar categorías
+                </SelectItem>
+              ) : (
+                categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id.toString()}>
+                    {category.nombre}
+                  </SelectItem>
+                ))
+              )}
             </SelectContent>
           </Select>
         </Card>
